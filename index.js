@@ -1,8 +1,9 @@
 const express = require("express");
 const dotenv = require("dotenv");
 
-const { registerUserController } = require("./controllers/user");
+const { registerUserController, loginUserController } = require("./controllers/user");
 const connectToDB = require("./config/databaseConnection");
+const userRouter = require("./routes/user");
 
 // const morgan = require("morgan");
 // const cookieParser = require("cookie-parser");
@@ -23,7 +24,11 @@ const app = express();
 // );
 app.use(express.json());
 
-app.get('/register', registerUserController)
+// app.post('/api/user/register', registerUserController)
+// app.post('/api/user/login', loginUserController)
+
+app.use('/api/user', userRouter)
+
 // app.use(morgan());
 // app.use(cookieParser());
 // app.use(
@@ -38,7 +43,7 @@ const PORT = process.env.PORT || 8080;
 
 connectToDB().then(() => {
     app.listen(PORT, () => {
-        console.log(`Server listening on port ${PORT}`);
+        console.log(`Server listening on port ${PORT}...`);
     });
 });
 

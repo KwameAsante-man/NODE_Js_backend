@@ -1,35 +1,52 @@
+const UserModel = require("../models/userModel");
+const bcrypt = require("bcryptjs");
+// const jwt = require("jsonwebtoken");
+const dotenv = require("dotenv");
+
+dotenv.config();
+const {
+    generateAccessToken,
+    generateRefreshToken,
+} = require("../config/genereateToken");
+
+// const sendEmail = require("../config/sendEmail");
+// const verifyEmailTemplate = require("../utils/verifyEmailTemplate");
+// const uploadImageToCloudinary = require("../utils/uploadImageToCloudinary");
+// const generateOtp = require("../utils/generateOtp");
+// const forgotPasswordEmailTemplate = require("../utils/forgotPasswordEmailTemplate");
+
 async function registerUserController(req, res) {
     try {
-        // const { username, email, password } = req.body;
+        const { username, email, password } = req.body;
 
-        // if (!username || !email || !password) {
-        //   return res.status(401).json({
-        //     message: "Provide username, email and password",
-        //     success: "false",
-        //     error: "true",
-        //   });
-        // }
+        if (!username || !email || !password) {
+            return res.status(401).json({
+                message: "Provide username, email and password",
+                success: "false",
+                error: "true",
+            });
+        }
 
-        // const existingUser = await UserModel.findOne({ email });
-        // if (existingUser) {
-        //   return res.json({
-        //     message: "Already registered user, Go to Login Page",
-        //     success: "false",
-        //     error: "true",
-        //   });
-        // }
+        const existingUser = await UserModel.findOne({ email });
+        if (existingUser) {
+            return res.json({
+                message: "Already registered user, Go to Login Page",
+                success: "false",
+                error: "true",
+            });
+        }
 
-        // const salt = await bcrypt.genSalt(10);
-        // const hashedPassword = await bcrypt.hash(password, salt);
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
 
-        // const payload = {
-        //   username,
-        //   email,
-        //   password: hashedPassword,
-        // };
+        const payload = {
+            username,
+            email,
+            password: hashedPassword,
+        };
 
-        // const newUser = new UserModel(payload);
-        // const data = await newUser.save();
+        const newUser = new UserModel(payload);
+        const data = await newUser.save();
 
         // const verifyEmailUrl = `${process.env.FRONTEND_URL}/verify_email?code=${data._id}`;
 
@@ -43,7 +60,7 @@ async function registerUserController(req, res) {
             message: "User registered successfully",
             success: "true",
             error: "false",
-            //   data: data,
+            data: data,
         });
     } catch (error) {
         return res.status(500).json({
@@ -106,6 +123,7 @@ async function loginUserController(req, res) {
             secure: true,
             samesite: "None",
         };
+
         res.cookie("accessToken", accessToken, CookieOptions);
         res.cookie("refreshToken", refreshToken, CookieOptions);
 
@@ -127,33 +145,34 @@ async function loginUserController(req, res) {
     }
 }
 
-async function logoutUserController(req, res) {
-    try {
-        const userInfo = req.userInfo;
-        const CookieOptions = {
-            httpOnly: true,
-            secure: true,
-            sameSite: "None",
-        };
-        res.clearCookie("accessToken", CookieOptions);
-        res.clearCookie("refreshToken", CookieOptions);
+// async function logoutUserController(req, res) {
+//     try {
+//         const userInfo = req.userInfo;
+//         const CookieOptions = {
+//             httpOnly: true,
+//             secure: true,
+//             sameSite: "None",
+//         };
+//         res.clearCookie("accessToken", CookieOptions);
+//         res.clearCookie("refreshToken", CookieOptions);
 
-        await UserModel.findByIdAndUpdate({ _id: userInfo }, { refresh_token: "" });
+//         await UserModel.findByIdAndUpdate({ _id: userInfo }, { refresh_token: "" });
 
-        return res.status(200).json({
-            message: "Logged out successfully",
-            success: "true",
-            error: "false",
-        });
-    } catch (error) {
-        return res.status(500).json({
-            message: error.message || error,
-            success: "false",
-            error: "true",
-        });
-    }
-}
+//         return res.status(200).json({
+//             message: "Logged out successfully",
+//             success: "true",
+//             error: "false",
+//         });
+//     } catch (error) {
+//         return res.status(500).json({
+//             message: error.message || error,
+//             success: "false",
+//             error: "true",
+//         });
+//     }
+// }
 
 module.exports = {
-    registerUserController, loginUserController, logoutUserController
+    registerUserController, loginUserController,
+    //  logoutUserController
 }
