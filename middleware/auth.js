@@ -4,7 +4,7 @@ async function auth(req, res, next) {
     try {
         // const authHeaders = req.headers["authorization"];
         const token =
-            req.cookies.accessToken || req?.headers?.authorization.split(" ")[1];
+            req.cookies.accessToken
 
         if (!token) {
             return res.status(401).json({

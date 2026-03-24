@@ -9,9 +9,6 @@ const {
     generateRefreshToken,
 } = require("../config/genereateToken");
 
-// const sendEmail = require("../config/sendEmail");
-// const verifyEmailTemplate = require("../utils/verifyEmailTemplate");
-
 async function registerUserController(req, res) {
     try {
         const { username, email, password } = req.body;
