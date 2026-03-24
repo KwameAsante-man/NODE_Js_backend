@@ -11,9 +11,6 @@ const {
 
 // const sendEmail = require("../config/sendEmail");
 // const verifyEmailTemplate = require("../utils/verifyEmailTemplate");
-// const uploadImageToCloudinary = require("../utils/uploadImageToCloudinary");
-// const generateOtp = require("../utils/generateOtp");
-// const forgotPasswordEmailTemplate = require("../utils/forgotPasswordEmailTemplate");
 
 async function registerUserController(req, res) {
     try {
@@ -48,13 +45,7 @@ async function registerUserController(req, res) {
         const newUser = new UserModel(payload);
         const data = await newUser.save();
 
-        // const verifyEmailUrl = `${process.env.FRONTEND_URL}/verify_email?code=${data._id}`;
-
-        // const verifyEmail = await sendEmail(
-        //   email,
-        //   "BLINKEYit app verification",
-        //   verifyEmailTemplate(username, verifyEmailUrl)
-        // );
+        // SEND A VERIFICATION EMAIL TO USER UPON REGISTRATION
 
         return res.status(201).json({
             message: "User registered successfully",
@@ -145,34 +136,33 @@ async function loginUserController(req, res) {
     }
 }
 
-// async function logoutUserController(req, res) {
-//     try {
-//         const userInfo = req.userInfo;
-//         const CookieOptions = {
-//             httpOnly: true,
-//             secure: true,
-//             sameSite: "None",
-//         };
-//         res.clearCookie("accessToken", CookieOptions);
-//         res.clearCookie("refreshToken", CookieOptions);
+async function logoutUserController(req, res) {
+    try {
+        const userInfo = req.userInfo;
+        const CookieOptions = {
+            httpOnly: true,
+            secure: true,
+            sameSite: "None",
+        };
+        res.clearCookie("accessToken", CookieOptions);
+        res.clearCookie("refreshToken", CookieOptions);
 
-//         await UserModel.findByIdAndUpdate({ _id: userInfo }, { refresh_token: "" });
+        await UserModel.findByIdAndUpdate({ _id: userInfo }, { refresh_token: "" });
 
-//         return res.status(200).json({
-//             message: "Logged out successfully",
-//             success: "true",
-//             error: "false",
-//         });
-//     } catch (error) {
-//         return res.status(500).json({
-//             message: error.message || error,
-//             success: "false",
-//             error: "true",
-//         });
-//     }
-// }
+        return res.status(200).json({
+            message: "Logged out successfully",
+            success: "true",
+            error: "false",
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message || error,
+            success: "false",
+            error: "true",
+        });
+    }
+}
 
 module.exports = {
-    registerUserController, loginUserController,
-    //  logoutUserController
+    registerUserController, loginUserController, logoutUserController
 }
